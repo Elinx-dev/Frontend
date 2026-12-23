@@ -2,6 +2,16 @@ server {
     listen 80;
     root /usr/share/nginx/html;
     client_max_body_size 6m;
+    server_tokens off;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://server.arcgisonline.com; font-src 'self' data:; connect-src 'self' https://nominatim.openstreetmap.org; frame-src 'self' https://www.openstreetmap.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+    add_header Cache-Control "no-store, no-cache, must-revalidate, private" always;
+    add_header Pragma "no-cache" always;
 
     location /api/ {
         proxy_pass ${SLATE_API_UPSTREAM};
@@ -9,11 +19,14 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 120s;
+        proxy_hide_header Server;
+        proxy_hide_header X-Powered-By;
     }
 
     location /mock/ {
         proxy_pass ${SLATE_API_UPSTREAM};
         proxy_set_header Host $host;
+        proxy_hide_header Server;
     }
 
     location / {
